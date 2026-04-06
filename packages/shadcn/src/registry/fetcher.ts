@@ -14,10 +14,10 @@ import {
 } from "@/src/registry/errors"
 import { registryItemSchema } from "@/src/schema"
 import { HttpsProxyAgent } from "https-proxy-agent"
-import fetch from "node-fetch"
+import ky from "ky"
 import { z } from "zod"
 
-const agent = process.env.https_proxy
+const proxyAgent = process.env.https_proxy
   ? new HttpsProxyAgent(process.env.https_proxy)
   : undefined
 
@@ -52,10 +52,9 @@ export async function fetchRegistry(
           const headers = getRegistryHeadersFromContext(url)
 
           const response = await fetch(url, {
-            agent,
-            headers: {
-              ...headers,
-            },
+	          // @ts-expect-error - dispatcher is not in the type definition, but it's passed through to fetch.
+            dispatcher: proxyAgent,
+            headers
           })
 
           if (!response.ok) {
